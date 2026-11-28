@@ -39,9 +39,10 @@ def find_receipt(db, session, claim):
 
 
 def store_receipt(db, seq, claim):
+    number = seq.take()
     receipt = Receipt(
         claim.claim, claim.session, claim.invocation, claim.edition,
-        claim.section, claim.step, claim.cue, claim.text, seq,
+        claim.section, claim.step, claim.cue, claim.text, number,
     )
     db.execute(
         '''INSERT INTO receipts (claim, session, invocation, edition, section, step, cue, text, spoken_at)

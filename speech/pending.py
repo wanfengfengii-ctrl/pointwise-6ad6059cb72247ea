@@ -61,13 +61,14 @@ def _from_row(row):
 
 
 def reserve_claim(db, seq, session, invocation, step, request):
-    claim = f'l{seq}'
+    number = seq.take()
+    claim = f'l{number}'
     db.execute(
         '''INSERT INTO claims
            (claim, session, invocation, edition, section, step, cue, text, request, reserved_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
         (claim, session.session, invocation.invocation, session.edition, invocation.section,
-         step.id, step.cue, step.text, request, seq),
+         step.id, step.cue, step.text, request, number),
     )
     return load_claim(db, session.session, claim)
 
@@ -136,6 +137,6 @@ def is_direct_continuation_spoken(db, session, edition, invocation, step):
 
 
 def mark_spoken(db, claim, seq):
-    updated = db.execute('UPDATE claims SET spoken_at = ? WHERE claim = ? AND spoken_at IS NULL', (seq, claim))
+    updated = db.execute('UPDATE claims SET spoken_at = ? WHERE claim = ? AND spoken_at IS NULL', (int(seq), claim))
     if updated.rowcount != 1:
         raise RuntimeError('A first receipt requires an unsettled claim.')

@@ -2,6 +2,7 @@ import json
 
 from handover.local_runtime import Fault, text_field
 from handover.transcript import build_transcript
+from speech.common import find_pending_common
 from speech.pending import find_pending_for_session
 from walk.remaining import compute_remaining
 from walk.sessions import load_session, mark_session_closed
@@ -29,14 +30,17 @@ def close_session(db, seq, *, session):
     if existing is not None:
         return load_closeout(db, existing['album'])
 
+    if active_session.edition is None:
+        raise Fault('not_ready_to_close', 'Choose a side and finish its route before closing.')
     remaining = compute_remaining(db, active_session)
-    if remaining.action != 'done' or find_pending_for_session(db, session):
+    if remaining.action != 'done' or find_pending_for_session(db, session) or find_pending_common(db, session):
         raise Fault('not_ready_to_close', 'Finish the route and speak all pending claims before closing.')
-    album = f'a{seq}'
+    number = seq.take()
+    album = f'a{number}'
     result = {
         'album': album, 'session': session, 'edition': active_session.edition,
-        'closed_at': seq, 'transcript': build_transcript(db, session),
+        'closed_at': number, 'transcript': build_transcript(db, session, active_session.side),
     }
     db.execute('INSERT INTO closeouts (album, session, result) VALUES (?, ?, ?)', (album, session, json.dumps(result)))
-    mark_session_closed(db, session, seq)
+    mark_session_closed(db, session, number)
     return result

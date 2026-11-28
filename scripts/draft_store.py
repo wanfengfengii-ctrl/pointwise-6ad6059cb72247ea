@@ -25,10 +25,11 @@ class Revision:
 
 
 def insert_revision(db, seq, script, entry, sections):
-    revision = f'r{seq}'
+    number = seq.take()
+    revision = f'r{number}'
     db.execute(
         'INSERT INTO revisions (revision, script, entry, sections, accepted) VALUES (?, ?, ?, ?, ?)',
-        (revision, script, entry, json.dumps(sections_document(sections)), seq),
+        (revision, script, entry, json.dumps(sections_document(sections)), number),
     )
     return revision
 

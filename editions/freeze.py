@@ -38,12 +38,13 @@ def freeze_revision(db, seq, *, revision):
 
     source = load_revision(db, revision)
     plan = compute_preview(source.entry, source.sections)
-    edition = f'e{seq}'
+    number = seq.take()
+    edition = f'e{number}'
     db.execute(
         '''INSERT INTO editions (edition, revision, script, entry, sections, preview, accepted)
            VALUES (?, ?, ?, ?, ?, ?, ?)''',
         (edition, revision, source.script, source.entry, json.dumps(sections_document(source.sections)),
-         json.dumps(plan.actions), seq),
+         json.dumps(plan.actions), number),
     )
     return {'edition': edition, 'revision': revision, 'script': source.script}
 

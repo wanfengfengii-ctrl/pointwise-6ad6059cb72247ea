@@ -2,6 +2,6 @@
   "version": 1,
   "kind": "cli",
   "setup": [],
-  "verify": ["python3", "-B", "check_project.py"],
-  "demo": ["python3", "-B", "-m", "tests.test_http", "--demo", "run.json"]
+  "verify": ["python3", "-B", "run_verify.py"],
+  "demo": ["python3", "-B", "-m", "examples.common_opening", "feature"]
 }

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from editions.freeze import load_edition
 from scripts.cues import CueStep
 from scripts.references import CallStep, ReturnAnchor, anchor_after_call
+from speech.common import pending_common_for, spoken_common_at_position
 from speech.pending import find_pending_for_invocation, is_direct_continuation_spoken, was_reserved
 from walk.invocations import Invocation, load_active_chain
 
@@ -33,6 +34,8 @@ def compute_remaining(db, session, *, edition=None, chain=None):
         return RemainingRoute(current, current.cursor, 'closed')
 
     edition = load_edition(db, session.edition) if edition is None else edition
+    if pending_common_for(db, session.session, current.invocation):
+        return RemainingRoute(current, current.cursor, 'settle')
     section = edition.sections[current.section]
     for index in range(current.cursor, len(section.steps)):
         step = section.steps[index]
@@ -41,10 +44,12 @@ def compute_remaining(db, session, *, edition=None, chain=None):
         identity = (session.session, edition.edition, current.invocation, step.id)
         if is_direct_continuation_spoken(db, *identity) or was_reserved(db, *identity):
             continue
+        if spoken_common_at_position(db, session.session, current.invocation, step.id):
+            continue
         return RemainingRoute(current, index, 'claim', step)
-
     end = len(section.steps)
-    if find_pending_for_invocation(db, session.session, current.invocation):
+    if find_pending_for_invocation(db, session.session, current.invocation) \
+            or pending_common_for(db, session.session, current.invocation):
         return RemainingRoute(current, end, 'settle')
     if current.parent is not None:
         return RemainingRoute(current, end, 'return', return_to=current.return_to)

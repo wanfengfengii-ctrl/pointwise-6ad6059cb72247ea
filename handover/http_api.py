@@ -5,6 +5,7 @@ import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from editions.freeze import freeze_revision
+from editions.pairing import pair_editions
 from editions.preview import preview_revision
 from editions.switches import switch_edition
 from handover.closeout import close_session
@@ -15,17 +16,28 @@ from scripts.revisions import edit_revision
 from speech.claims import claim_prompt
 from speech.utterances import speak_claim
 from walk.advance import advance_session
-from walk.sessions import open_session
+from walk.paired import choose_side
+from walk.sessions import open_paired_session, open_session
+
+
+def open_any(db, seq, *, request, edition=None, pair=None):
+    if (edition is None) == (pair is None):
+        raise Fault('invalid_input', 'Supply exactly one edition or pair.', 400)
+    if pair is not None:
+        return open_paired_session(db, seq, pair=pair, request=request)
+    return open_session(db, seq, edition=edition, request=request)
 
 
 _OPERATIONS = {
     'edit': (edit_revision, True),
     'preview': (preview_revision, False),
     'freeze': (freeze_revision, True),
-    'open': (open_session, True),
+    'pair': (pair_editions, True),
+    'open': (open_any, True),
     'advance': (advance_session, True),
     'claim': (claim_prompt, True),
     'speak': (speak_claim, True),
+    'choose': (choose_side, True),
     'switch': (switch_edition, True),
     'state': (get_live_state, False),
     'close': (close_session, True),

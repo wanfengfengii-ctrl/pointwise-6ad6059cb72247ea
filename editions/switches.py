@@ -42,6 +42,8 @@ def switch_edition(db, seq, *, session, edition, request):
         return replay
     if active_session.closed_at is not None:
         raise Fault('session_closed', 'This session is closed.')
+    if active_session.pair is not None:
+        raise Fault('invalid_action', 'A paired session chooses its route with /choose, not /switch.')
 
     previous = load_edition(db, active_session.edition)
     candidate = load_edition(db, edition)
@@ -56,13 +58,14 @@ def switch_edition(db, seq, *, session, edition, request):
     for link in decision.claims:
         store_direct_continuation(db, session, decision.edition, link)
     remaining = compute_remaining(db, load_session(db, session), edition=candidate)
+    number = seq.take()
     result = {
         'session': session, 'previous': previous.edition, 'edition': decision.edition,
-        'accepted': seq, 'continuations': [link.as_result() for link in decision.claims],
+        'accepted': number, 'continuations': [link.as_result() for link in decision.claims],
         'next': remaining.as_result(),
     }
     db.execute(
         'INSERT INTO switches (accepted, session, request, edition, result) VALUES (?, ?, ?, ?, ?)',
-        (seq, session, request, edition, json.dumps(result)),
+        (number, session, request, edition, json.dumps(result)),
     )
     return result
