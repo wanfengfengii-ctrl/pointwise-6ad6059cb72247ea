@@ -1,0 +1,39 @@
+{
+  "A": {
+    "script": "river",
+    "entry": "M",
+    "sections": [
+      {"id": "M", "steps": [
+        {"id": "a", "kind": "call", "target": "X"},
+        {"id": "b", "kind": "call", "target": "X"}
+      ]},
+      {"id": "X", "steps": [
+        {"id": "y", "kind": "call", "target": "Y"},
+        {"id": "q", "kind": "cue", "cue": "Q", "text": "旧原话\n请看左岸。 "}
+      ]},
+      {"id": "Y", "steps": [
+        {"id": "t", "kind": "cue", "cue": "T", "text": "旧短例"}
+      ]}
+    ]
+  },
+  "B": {
+    "script": "river",
+    "entry": "M",
+    "sections": [
+      {"id": "M", "steps": [
+        {"id": "a", "kind": "call", "target": "X"},
+        {"id": "main-q", "kind": "cue", "cue": "Q", "text": "主讲承接"},
+        {"id": "n", "kind": "cue", "cue": "N", "text": "新提示"},
+        {"id": "b", "kind": "call", "target": "X"}
+      ]},
+      {"id": "X", "steps": [
+        {"id": "q", "kind": "cue", "cue": "Q", "text": "二次原话"},
+        {"id": "y", "kind": "call", "target": "Y"},
+        {"id": "r", "kind": "cue", "cue": "R", "text": "新附讲"}
+      ]},
+      {"id": "Y", "steps": [
+        {"id": "t", "kind": "cue", "cue": "T", "text": "新版短例"}
+      ]}
+    ]
+  }
+}
